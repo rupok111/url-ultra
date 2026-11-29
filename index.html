@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Url Ultra — Smart Video &amp; Link Card Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(255,255,255,.85); backdrop-filter: blur(12px); }
+    .grad { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+    .grad:hover { filter: brightness(1.08); }
+    .field { width: 100%; padding: .65rem .9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .75rem; font-size: .8rem; outline: none; transition: .15s; }
+    .field:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); background: #fff; }
+    .lbl { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; margin-bottom: .35rem; }
+    .card { background: #fff; border: 1px solid #e8ecf3; border-radius: 1.1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.08); }
+    .nav-btn.active { background: #eef2ff; color: #4338ca; font-weight: 700; }
+    .mode-btn.active { background: #fff; color: #4338ca; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row antialiased">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col justify-between shrink-0 md:sticky md:top-0 md:h-screen">
+    <div>
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl grad text-white flex items-center justify-center font-extrabold shadow-md">U</span>
+          <div class="leading-tight">
+            <p class="font-extrabold text-slate-900">Url Ultra</p>
+            <p class="text-[10px] text-slate-400 font-semibold">Smart Card Platform</p>
+          </div>
+        </div>
+        <button type="button" onclick="openAuth()" id="mAuthBtn" class="md:hidden bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Sign Up</button>
+      </div>
+      <div class="p-4">
+        <button type="button" onclick="tab('create')" class="w-full py-2.5 grad text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/20 cursor-pointer">+ New Smart Card</button>
+      </div>
+      <nav class="px-3 pb-2 flex md:block gap-1 md:space-y-1 overflow-x-auto">
+        <button type="button" onclick="tab('create')" id="n-create" class="nav-btn active w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap cursor-pointer">🎬 Smart Card</button>
+        <button type="button" onclick="tab('dash')" id="n-dash" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap cursor-pointer">📊 Dashboard</button>
+        <button type="button" onclick="tab('links')" id="n-links" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap cursor-pointer">🔗 My Links</button>
+        <button type="button" onclick="tab('bulk')" id="n-bulk" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap cursor-pointer">⚡ Bulk Shorten</button>
+        <button type="button" onclick="tab('gal')" id="n-gal" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap cursor-pointer">🖼️ Media Gallery</button>
+      </nav>
+    </div>
+    <div class="hidden md:block p-4 border-t border-slate-100">
+      <p id="uLabel" class="text-xs font-bold text-slate-800 truncate mb-2">Private Device Mode</p>
+      <button type="button" onclick="openAuth()" id="dAuthBtn" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer">Sign Up / Login</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-16 glass border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20">
+      <input type="text" id="qIn" oninput="filter()" placeholder="🔍  Search your links..." class="field max-w-md">
+      <button type="button" onclick="load()" class="ml-3 text-xs font-bold text-slate-600 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">⟳ Refresh</button>
+    </header>
+
+    <main class="p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+      <!-- Partner banner -->
+      <div class="rounded-2xl p-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 shadow-lg">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-white/15 text-indigo-100 text-[10px] font-bold uppercase tracking-wide">Featured Partner</span>
+          <p class="text-sm sm:text-base font-bold mt-1.5">Watch Exclusive HD Viral Videos &amp; Live Streams</p>
+        </div>
+        <a href="https://asiafilm.org" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 rounded-xl text-xs font-extrabold shrink-0">Watch Now →</a>
+      </div>
+
+      <!-- CREATE -->
+      <section id="t-create" class="tab-sec">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <div class="lg:col-span-7 card p-6 space-y-5">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">Create Smart Card Link</h1>
+              <p class="text-xs text-slate-500 mt-1">Upload a photo or a real video, add your marketing link, and share it on Twitter / Facebook.</p>
+            </div>
+
+            <!-- Mode switch -->
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
+              <button type="button" id="m-image" onclick="setMode('image')" class="mode-btn active flex-1 sm:flex-none px-5 py-2 rounded-lg text-xs font-bold text-slate-500 cursor-pointer">🖼️ Photo Card</button>
+              <button type="button" id="m-video" onclick="setMode('video')" class="mode-btn flex-1 sm:flex-none px-5 py-2 rounded-lg text-xs font-bold text-slate-500 cursor-pointer">🎥 Video Upload</button>
+            </div>
+
+            <div>
+              <label class="lbl">Marketing / Destination Link *</label>
+              <input type="url" id="tUrl" placeholder="https://your-marketing-link.com" class="field">
+            </div>
+
+            <div id="boxImage">
+              <label class="lbl">Photo</label>
+              <input type="file" id="imgIn" accept="image/*" class="text-xs w-full file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-bold cursor-pointer">
+            </div>
+
+            <div id="boxVideo" class="hidden">
+              <label class="lbl">Video (any format your browser can play — max 100 MB)</label>
+              <input type="file" id="vidIn" accept="video/*" class="text-xs w-full file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-bold cursor-pointer">
+              <p id="vInfo" class="text-[11px] text-slate-400 mt-1.5"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="lbl">Play Button Style</label>
+                <select id="pStyle" onchange="draw()" class="field font-semibold">
+                  <option value="realistic">Realistic Small Play Button</option>
+                  <option value="youtube">YouTube Red Pill</option>
+                  <option value="none">No Play Button</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Time Badge</label>
+                <div class="flex gap-1.5">
+                  <select id="dPre" onchange="setDur()" class="field font-semibold">
+                    <option value="random">Random (Auto)</option>
+                    <option value="04:20">04:20</option>
+                    <option value="12:48">12:48</option>
+                    <option value="28:15">28:15</option>
+                    <option value="none">No Badge</option>
+                  </select>
+                  <input type="text" id="cDur" value="12:48" oninput="draw();prev();" class="field font-mono font-bold" style="max-width:5.5rem">
+                  <button type="button" onclick="randDur()" class="px-3 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-bold cursor-pointer">🎲</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="lbl">Link Ending</label>
+                <select id="ext" onchange="prev()" class="field font-semibold">
+                  <option value="">None (Best for X)</option>
+                  <option value=".mp4">.mp4</option>
+                  <option value=".stream">.stream</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Custom Alias (Optional)</label>
+                <input type="text" id="alias" oninput="prev()" placeholder="my-video" class="field">
+              </div>
+            </div>
+
+            <div>
+              <label class="lbl">Headline</label>
+              <input type="text" id="cTitle" oninput="prev()" placeholder="Leave empty to show only the time" class="field">
+            </div>
+
+            <div id="progWrap" class="hidden">
+              <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1"><span id="progTxt">Uploading…</span><span id="progPct">0%</span></div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div id="progBar" class="h-full grad" style="width:0%"></div></div>
+            </div>
+
+            <button type="button" onclick="makeLink()" id="gBtn" class="w-full py-3.5 grad text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/25 cursor-pointer">Generate Smart Card Link</button>
+
+            <div id="resBox" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex gap-2">
+              <input type="text" id="fLink" readonly class="w-full bg-white border border-emerald-200 px-3 py-2 rounded-lg text-xs font-mono">
+              <button type="button" onclick="cp()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer">Copy</button>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="lg:col-span-5">
+            <div class="card p-5 space-y-3 lg:sticky lg:top-24">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Live Social Feed Preview</span>
+                <span id="modeTag" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600">PHOTO</span>
+              </div>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                <div class="w-full aspect-video bg-slate-900 flex items-center justify-center overflow-hidden">
+                  <canvas id="cvs" class="w-full h-full object-cover hidden"></canvas>
+                  <span id="ph" class="text-xs text-slate-400">Select a photo or video to preview</span>
+                </div>
+                <div class="p-3 border-t border-slate-100">
+                  <p id="pDom" class="text-[11px] text-slate-400 truncate">url-ultra-pro.vercel.app</p>
+                  <p id="pHead" class="text-sm font-bold text-slate-900 truncate">12:48</p>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">Facebook shows the video card directly. On X (Twitter) the card appears as an image preview — clicking it opens your marketing link.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="t-dash" class="tab-sec hidden space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="card p-5"><p class="text-xs font-bold text-slate-500">Total Clicks</p><p id="sClicks" class="text-3xl font-extrabold mt-1 text-slate-900">0</p></div>
+          <div class="card p-5"><p class="text-xs font-bold text-slate-500">Active Links</p><p id="sLinks" class="text-3xl font-extrabold mt-1 text-slate-900">0</p></div>
+        </div>
+        <div class="card overflow-hidden"><div id="rList" class="divide-y divide-slate-100"></div></div>
+      </section>
+
+      <!-- LINKS -->
+      <section id="t-links" class="tab-sec hidden">
+        <div class="card overflow-hidden"><div id="aList" class="divide-y divide-slate-100"></div></div>
+      </section>
+
+      <!-- BULK -->
+      <section id="t-bulk" class="tab-sec hidden card p-6 space-y-4">
+        <p class="text-base font-extrabold text-slate-900">Bulk Shorten <span class="text-xs font-medium text-slate-400">(one URL per line)</span></p>
+        <textarea id="bIn" rows="5" placeholder="https://example.com" class="field font-mono"></textarea>
+        <button type="button" onclick="makeBulk()" id="bBtn" class="px-6 py-2.5 grad text-white rounded-xl text-xs font-bold cursor-pointer">Shorten All</button>
+        <textarea id="bOut" rows="5" readonly class="hidden field font-mono !bg-emerald-50 !border-emerald-200"></textarea>
+      </section>
+
+      <!-- GALLERY -->
+      <section id="t-gal" class="tab-sec hidden">
+        <div id="gGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+<script>
+/* ================= CONFIG ================= */
+const IMGBB_KEY = '664eb96d2279c80501acb19464d0720b';
+// Video hosting: create a free Cloudinary account, then paste these two values:
+const SITE = 'https://url-ultra.vercel.app'; // links always use this address
+const CLOUD_NAME    = 'uzgc9amq';   // e.g. 'dxxxxxxx'
+const UPLOAD_PRESET = 'urlultra';   // an UNSIGNED upload preset name
+/* ========================================== */
+
+const $ = (id) => document.getElementById(id);
+let imgObj = null, allLinks = [], mode = 'image', videoFile = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------- Owner ---------- */
+function getOwner() {
+  const u = localStorage.getItem('u_name');
+  if (u) return 'user_' + u;
+  let d = localStorage.getItem('d_id');
+  if (!d) { d = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('d_id', d); }
+  return d;
+}
+function updateUserUI() {
+  const u = localStorage.getItem('u_name');
+  $('uLabel').innerText = u ? 'Account: ' + u : 'Private Device Mode';
+  $('mAuthBtn').innerText = u ? u : 'Sign Up';
+  $('dAuthBtn').innerText = u ? 'Switch Account' : 'Sign Up / Login';
+}
+function openAuth() {
+  const n = prompt('Enter username to sync across devices (leave empty for Private Device):');
+  if (n !== null) {
+    if (n.trim()) localStorage.setItem('u_name', n.trim().toLowerCase()); else localStorage.removeItem('u_name');
+    updateUserUI(); load();
+  }
+}
+
+/* ---------- Tabs & mode ---------- */
+function tab(name) {
+  document.querySelectorAll('.tab-sec').forEach(el => el.classList.add('hidden'));
+  $('t-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const a = $('n-' + name); if (a) a.classList.add('active');
+}
+function setMode(m) {
+  mode = m;
+  $('m-image').classList.toggle('active', m === 'image');
+  $('m-video').classList.toggle('active', m === 'video');
+  $('boxImage').classList.toggle('hidden', m !== 'image');
+  $('boxVideo').classList.toggle('hidden', m !== 'video');
+  $('modeTag').innerText = m === 'video' ? 'VIDEO' : 'PHOTO';
+  imgObj = null;
+  cvs.classList.add('hidden'); $('ph').classList.remove('hidden');
+}
+
+/* ---------- Duration ---------- */
+function fmt(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+}
+function randDur() {
+  $('cDur').value = String(Math.floor(Math.random()*44)+1).padStart(2,'0') + ':' + String(Math.floor(Math.random()*60)).padStart(2,'0');
+  prev(); draw();
+}
+function setDur() {
+  const v = $('dPre').value;
+  if (v === 'random') randDur();
+  else if (v === 'none') { $('cDur').value = ''; prev(); draw(); }
+  else { $('cDur').value = v; prev(); draw(); }
+}
+function prev() {
+  const title = $('cTitle').value.trim(), dur = $('cDur').value.trim();
+  const alias = $('alias').value.trim() || 'video', ext = $('ext').value;
+  $('pHead').innerText = title || dur || (SITE.replace('https://','') + '/' + alias);
+  $('pDom').innerText = SITE.replace('https://','') + '/' + alias + ext;
+}
+
+/* ---------- Canvas ---------- */
+const cvs = $('cvs'), ctx = cvs.getContext('2d');
+function draw() {
+  if (!imgObj) return;
+  $('ph').classList.add('hidden'); cvs.classList.remove('hidden');
+  cvs.width = imgObj.width; cvs.height = imgObj.height;
+  ctx.drawImage(imgObj, 0, 0);
+  const min = Math.min(cvs.width, cvs.height);
+  const dur = $('cDur').value.trim();
+  if (dur && $('dPre').value !== 'none') {
+    const fs = Math.max(14, Math.round(min * 0.045));
+    ctx.font = 'bold ' + fs + 'px sans-serif';
+    const w = ctx.measureText(dur).width + fs, h = fs * 1.6, x = min * 0.04, y = cvs.height - h - x;
+    ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#fff'; ctx.fillText(dur, x + fs * 0.5, y + h * 0.72);
+  }
+  const st = $('pStyle').value, cx = cvs.width / 2, cy = cvs.height / 2;
+  if (st === 'realistic') {
+    const r = min * 0.085;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(29,155,240,0.92)'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r*0.28, cy - r*0.42); ctx.lineTo(cx - r*0.28, cy + r*0.42); ctx.lineTo(cx + r*0.48, cy); ctx.closePath();
+    ctx.fillStyle = '#fff'; ctx.fill();
+  } else if (st === 'youtube') {
+    const w = min*0.22, h = min*0.15;
+    ctx.fillStyle = 'rgba(230,0,0,0.92)'; ctx.fillRect(cx - w/2, cy - h/2, w, h);
+    const t = h*0.32;
+    ctx.beginPath(); ctx.moveTo(cx - t*0.6, cy - t); ctx.lineTo(cx - t*0.6, cy + t); ctx.lineTo(cx + t, cy); ctx.closePath();
+    ctx.fillStyle = '#fff'; ctx.fill();
+  }
+}
+
+/* ---------- Photo select ---------- */
+$('imgIn').addEventListener('change', function (e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = function (ev) {
+    const i = new Image();
+    i.onload = function () {
+      const c = document.createElement('canvas');
+      const s = i.width > 1200 ? 1200 / i.width : 1;
+      c.width = Math.round(i.width * s); c.height = Math.round(i.height * s);
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      const ni = new Image();
+      ni.onload = function () { imgObj = ni; draw(); };
+      ni.src = c.toDataURL('image/jpeg', 0.85);
+    };
+    i.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+});
+
+/* ---------- Video select ---------- */
+$('vidIn').addEventListener('change', function (e) {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 100 * 1024 * 1024) { alert('Video is larger than 100 MB.'); e.target.value = ''; return; }
+  videoFile = f;
+  $('vInfo').innerText = f.name + ' • ' + (f.size / 1048576).toFixed(1) + ' MB • reading video…';
+  const v = document.createElement('video');
+  v.preload = 'metadata'; v.muted = true; v.playsInline = true;
+  const url = URL.createObjectURL(f);
+  v.src = url;
+  v.onerror = function () { $('vInfo').innerText = 'This browser cannot read this video format.'; videoFile = null; };
+  v.onloadedmetadata = function () {
+    $('dPre').value = 'random';
+    $('cDur').value = fmt(v.duration);       // real duration
+    prev();
+    $('vInfo').innerText = f.name + ' • ' + (f.size / 1048576).toFixed(1) + ' MB • ' + fmt(v.duration);
+    v.currentTime = Math.min(1, v.duration / 2);
+  };
+  v.onseeked = function () {
+    const s = v.videoWidth > 1200 ? 1200 / v.videoWidth : 1;
+    const c = document.createElement('canvas');
+    c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    const ni = new Image();
+    ni.onload = function () { imgObj = ni; draw(); URL.revokeObjectURL(url); };
+    ni.src = c.toDataURL('image/jpeg', 0.85);
+  };
+});
+
+/* ---------- Upload helpers ---------- */
+function setProg(p, txt) {
+  $('progWrap').classList.remove('hidden');
+  $('progBar').style.width = p + '%'; $('progPct').innerText = Math.round(p) + '%';
+  if (txt) $('progTxt').innerText = txt;
+}
+function uploadVideo(file) {
+  return new Promise((resolve, reject) => {
+    if (!CLOUD_NAME || !UPLOAD_PRESET) return reject(new Error('Set CLOUD_NAME and UPLOAD_PRESET in index.html first (Cloudinary).'));
+    const fd = new FormData();
+    fd.append('file', file); fd.append('upload_preset', UPLOAD_PRESET);
+    const x = new XMLHttpRequest();
+    x.open('POST', 'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/video/upload');
+    x.upload.onprogress = (e) => { if (e.lengthComputable) setProg((e.loaded / e.total) * 100, 'Uploading video…'); };
+    x.onload = () => {
+      try {
+        const j = JSON.parse(x.responseText);
+        if (x.status >= 200 && x.status < 300 && j.secure_url) resolve(j.secure_url);
+        else reject(new Error((j.error && j.error.message) || 'Video upload failed'));
+      } catch (err) { reject(new Error('Video upload failed')); }
+    };
+    x.onerror = () => reject(new Error('Network error during video upload'));
+    x.send(fd);
+  });
+}
+async function uploadImage() {
+  const base64 = cvs.toDataURL('image/jpeg', 0.85).split(',')[1];
+  const p = new URLSearchParams(); p.append('image', base64);
+  const r = await fetch('https://api.imgbb.com/1/upload?key=' + IMGBB_KEY, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: p.toString()
+  });
+  const j = await r.json();
+  if (!j.success) throw new Error('Image upload failed');
+  return j.data.url;
+}
+
+/* ---------- Create ---------- */
+async function makeLink() {
+  const tUrl = $('tUrl').value.trim();
+  if (!tUrl) return alert('Please enter your marketing / destination link.');
+  if (!imgObj) return alert(mode === 'video' ? 'Please choose a video.' : 'Please upload a photo.');
+  if (mode === 'video' && !videoFile) return alert('Please choose a video.');
+
+  const b = $('gBtn'); b.innerText = 'Creating…'; b.disabled = true;
+  try {
+    let videoUrl = '';
+    if (mode === 'video') videoUrl = await uploadVideo(videoFile);
+    setProg(100, 'Uploading thumbnail…');
+    const imageUrl = await uploadImage();
+
+    const title = $('cTitle').value.trim() || $('cDur').value.trim();
+    const ar = await fetch('/api/create', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        targetUrl: tUrl, imageUrl: imageUrl, videoUrl: videoUrl, title: title,
+        alias: $('alias').value.trim(), ending: $('ext').value, owner: getOwner()
+      })
+    });
+    const aj = await ar.json();
+    if (!ar.ok) throw new Error(aj.error || 'Failed to create link');
+
+    $('fLink').value = SITE + '/' + aj.slug;
+    $('resBox').classList.remove('hidden');
+    load();
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    b.innerText = 'Generate Smart Card Link'; b.disabled = false;
+    $('progWrap').classList.add('hidden');
+  }
+}
+
+/* ---------- Bulk ---------- */
+async function makeBulk() {
+  const lines = $('bIn').value.split('\n').map(l => l.trim()).filter(l => l.startsWith('http'));
+  if (!lines.length) return alert('Enter valid URLs starting with http');
+  const b = $('bBtn'); b.innerText = 'Working…'; b.disabled = true;
+  const out = [];
+  for (const u of lines) {
+    try {
+      const r = await fetch('/api/create', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetUrl: u, imageUrl: 'https://placehold.co/1200x630/png?text=Video', title: '04:20', owner: getOwner() })
+      });
+      const d = await r.json();
+      if (r.ok) out.push(SITE + '/' + d.slug);
+    } catch (e) {}
+  }
+  const box = $('bOut'); box.value = out.join('\n'); box.classList.remove('hidden');
+  b.innerText = 'Shorten All'; b.disabled = false; load();
+}
+
+/* ---------- Copy ---------- */
+function cp(t) {
+  const v = t || $('fLink').value;
+  if (navigator.clipboard) navigator.clipboard.writeText(v);
+  alert('Copied: ' + v);
+}
+
+/* ---------- Load & render ---------- */
+async function load() {
+  try {
+    const r = await fetch('/api/stats?owner=' + encodeURIComponent(getOwner()));
+    const d = await r.json(); if (!r.ok) return;
+    allLinks = d.links || [];
+    $('sClicks').innerText = d.totalClicks || 0;
+    $('sLinks').innerText = d.activeLinks || 0;
+    renderLists(allLinks);
+  } catch (e) {}
+}
+function rowHtml(x, withCopy) {
+  const url = SITE + '/' + x.slug;
+  return '<div class="flex items-center justify-between gap-3 p-4 hover:bg-slate-50">' +
+    '<div class="min-w-0"><p class="text-xs font-mono font-bold text-indigo-600 truncate">' + esc(url) +
+    (x.videoUrl ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 text-[9px] font-bold align-middle">VIDEO</span>' : '') + '</p>' +
+    '<p class="text-[11px] text-slate-400 truncate">' + esc(x.targetUrl || '') + '</p></div>' +
+    '<div class="flex items-center gap-3 shrink-0"><span class="text-xs font-bold text-slate-600">' + (x.clicks || 0) + ' clicks</span>' +
+    (withCopy ? '<button type="button" data-u="' + esc(url) + '" onclick="cp(this.dataset.u)" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold cursor-pointer">Copy</button>' : '') +
+    '</div></div>';
+}
+function renderLists(list) {
+  const empty = '<p class="p-8 text-xs text-slate-400 text-center">No links yet. Create your first Smart Card!</p>';
+  $('rList').innerHTML = list.length ? list.slice(0, 5).map(x => rowHtml(x, false)).join('') : empty;
+  $('aList').innerHTML = list.length ? list.map(x => rowHtml(x, true)).join('') : empty;
+  $('gGrid').innerHTML = list.length ? list.map(x => {
+    const url = SITE + '/' + x.slug;
+    return '<div class="card overflow-hidden"><img src="' + esc(x.imageUrl || '') + '" alt="" class="w-full aspect-video object-cover bg-slate-200">' +
+      '<div class="p-2.5 flex items-center justify-between gap-2"><span class="text-[11px] font-mono text-slate-600 truncate">/' + esc(x.slug) + '</span>' +
+      '<button type="button" data-u="' + esc(url) + '" onclick="cp(this.dataset.u)" class="px-2.5 py-1 bg-slate-900 text-white rounded-lg text-[10px] font-bold cursor-pointer">Copy</button></div></div>';
+  }).join('') : '<p class="col-span-full text-xs text-slate-400 text-center p-8">No media yet.</p>';
+}
+function filter() {
+  const q = $('qIn').value.toLowerCase();
+  renderLists(allLinks.filter(x => (x.slug || '').toLowerCase().includes(q) || (x.targetUrl || '').toLowerCase().includes(q)));
+}
+
+/* ---------- Init ---------- */
+updateUserUI(); randDur(); load();
+</script>
+</body>
+</html>
